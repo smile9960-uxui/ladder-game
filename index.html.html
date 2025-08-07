@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>사다리타기 - 2명 뽑기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .ladder-line {
+      width: 2px;
+      background: #000;
+      position: absolute;
+    }
+    .rung {
+      height: 2px;
+      background: #000;
+      position: absolute;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center p-8">
+
+  <h1 class="text-3xl font-bold mb-6">🎲 사다리 타기</h1>
+
+  <div id="players" class="flex space-x-4 mb-6">
+    <input class="player-input px-3 py-1 border" value="A" />
+    <input class="player-input px-3 py-1 border" value="B" />
+    <input class="player-input px-3 py-1 border" value="C" />
+    <input class="player-input px-3 py-1 border" value="D" />
+    <input class="player-input px-3 py-1 border" value="E" />
+    <input class="player-input px-3 py-1 border" value="F" />
+  </div>
+
+  <button onclick="drawLadder()" class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded mb-6">
+    사다리 시작!
+  </button>
+
+  <div id="ladder" class="relative w-full max-w-4xl h-[400px] border bg-white"></div>
+
+  <div id="result" class="mt-6 text-2xl font-semibold"></div>
+
+  <script>
+    function drawLadder() {
+      const ladder = document.getElementById('ladder');
+      ladder.innerHTML = '';
+      const playerInputs = document.querySelectorAll('.player-input');
+      const names = Array.from(playerInputs).map(input => input.value || '❓');
+
+      const cols = names.length;
+      const colWidth = ladder.clientWidth / cols;
+      const height = ladder.clientHeight;
+
+      // Draw vertical lines
+      for (let i = 0; i < cols; i++) {
+        const line = document.createElement('div');
+        line.className = 'ladder-line';
+        line.style.left = `${i * colWidth + colWidth / 2}px`;
+        line.style.top = `0px`;
+        line.style.height = `${height}px`;
+        ladder.appendChild(line);
+      }
+
+      // Draw random horizontal rungs
+      for (let i = 0; i < height; i += 40) {
+        const start = Math.floor(Math.random() * (cols - 1));
+        const rung = document.createElement('div');
+        rung.className = 'rung';
+        rung.style.left = `${start * colWidth + colWidth / 2}px`;
+        rung.style.top = `${i}px`;
+        rung.style.width = `${colWidth}px`;
+        ladder.appendChild(rung);
+      }
+
+      // Pick 2 winners randomly
+      const shuffled = names.map((name, i) => ({ name, i })).sort(() => 0.5 - Math.random());
+      const winners = shuffled.slice(0, 2).map(w => w.name);
+
+      document.getElementById('result').textContent = `🧃 당첨자: ${winners.join(', ')}`;
+    }
+  </script>
+
+</body>
+</html>
